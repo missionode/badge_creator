@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Badge Creator Clone</title>
+    <style>
+        /* CONTRAST CHECK:
+           Background: #020b16 (Very Dark Blue)
+           Body Text: #cbd5e1 (Light Blue-Grey) -> Contrast Ratio: ~13.5:1 (Passes AAA)
+           Headings: #ffb74d (Orange/Gold) -> Contrast Ratio: ~11:1 (Passes AAA)
+        */
+
+        :root {
+            --bg-color: #020b16;
+            --card-bg: #0b172a;
+            --primary-accent: #ffb74d; /* Gold/Orange */
+            --text-main: #cbd5e1;
+            --text-white: #ffffff;
+            --input-bg: #1e293b;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        /* Header Section */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            color: var(--primary-accent);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+        /* Section Styling */
+        .section {
+            margin-bottom: 2.5rem;
+        }
+
+        h2 {
+            color: var(--primary-accent);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        p.instruction {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Controls */
+        .btn {
+            background-color: var(--primary-accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #fef3c7; 
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #000;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+
+        /* Color Pickers */
+        .color-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 2px solid #fff;
+            border-radius: 4px;
+        }
+
+        /* Canvas / Preview */
+        .preview-container {
+            margin-top: 15px;
+            display: flex;
+            justify-content: left;
+            position: relative;
+        }
+
+        canvas {
+            width: 150px;
+            height: 150px;
+            border-radius: 4px;
+            background-color: #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            margin-top: 3rem;
+            opacity: 0.7;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1rem;
+        }
+        
+        footer a {
+            color: var(--text-white);
+            text-decoration: underline;
+        }
+
+        .alert {
+            font-size: 0.8rem;
+            color: #fb7185;
+            margin-top: 10px;
+            display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Profile Badge Creator</h1>
+            <p class="subtitle">Stand out with a custom badge on your profile picture.</p>
+        </header>
+
+        <div class="section">
+            <h2>1. Choose Portrait</h2>
+            <p class="instruction">
+                Choose a picture that is in square aspect ratio (example: 500x500 pixels).
+            </p>
+            
+            <button class="btn" onclick="document.getElementById('fileInput').click()">
+                ↑ Upload
+            </button>
+            <input type="file" id="fileInput" accept="image/*">
+
+            <div class="preview-container">
+                <canvas id="badgeCanvas" width="500" height="500"></canvas>
+            </div>
+            <div id="overlayAlert" class="alert">Warning: 'overlay.png' could not be loaded.</div>
+        </div>
+
+        <div class="section">
+            <h2>2. Configure</h2>
+            <p class="instruction">
+                The text background will now automatically adjust to the text length.
+            </p>
+            
+            <input type="text" id="badgeText" value="#Celebrating 19th Anniversary" maxlength="30">
+
+            <p style="display: none;" class="instruction">
+                Drag colors to preview.
+            </p>
+
+            <div style="display: none;" class="color-control">
+                <input type="color" id="bgColorPicker" value="#3a633a">
+                <label>Background</label>
+            </div>
+            <div style="display: none;" class="color-control">
+                <input type="color" id="textColorPicker" value="#ffffff">
+                <label>Text</label>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>3. Save the file</h2>
+            <button class="btn" id="downloadBtn">
+                ↓ Download
+            </button>
+        </div>
+
+        <footer>
+            Made in spirit of the original request.
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('badgeCanvas');
+        const ctx = canvas.getContext('2d');
+        const fileInput = document.getElementById('fileInput');
+        const textInput = document.getElementById('badgeText');
+        const bgColorPicker = document.getElementById('bgColorPicker');
+        const textColorPicker = document.getElementById('textColorPicker');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // 1. Setup User Image
+        let uploadedImage = new Image();
+        // crossOrigin is not needed for data URIs, which is what FileReader provides.
+        uploadedImage.onerror = () => {
+            console.error("User image failed to load. This may be a temporary issue or the image is corrupted.");
+        };
+        // Default placeholder SVG data URI
+        uploadedImage.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI1MDAiIGhlaWdodD0iNTAwIiB2aWV3Qm94PSIwIDAgNTAwIDUwMCI+PHJlY3Qgd2lkdGg1MDAlIiBoZWlnaHQ9IjUwMCUiIGZpbGw9IiNjY2MiLz48Y2lyY2xlIGN4PSIyNTAiIGN5PSIyMDAiIHI9IjgwIiBmaWxsPSIjMzMzIi8+PHBhdGggZD0iTTE1MCA0MDBDMTUwIDMzMCAzNTAgMzMwIDM1MCA0MDBaIiBmaWxsPSIjMzMzIi8+PC9zdmc+';
+
+        // 2. Setup Overlay Image
+        let overlayImage = new Image();
+        overlayImage.crossOrigin = "anonymous"; // Fix tainted canvas issue
+        overlayImage.src = 'overlay.png'; // Looks for this file in root
+        overlayImage.onerror = () => {
+            document.getElementById('overlayAlert').style.display = 'block';
+            console.warn("overlay.png not found. Drawing without it.");
+            draw(); // Still attempt to draw without the overlay
+        };
+        overlayImage.onload = draw; // Redraw when overlay loads
+        uploadedImage.onload = draw; // Redraw when user image loads
+
+        function draw() {
+            // Clear Canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // A. Draw User Image (Center cropped to square)
+            if (uploadedImage.complete && uploadedImage.naturalWidth !== 0) {
+                const size = Math.min(uploadedImage.width, uploadedImage.height);
+                const ox = (uploadedImage.width - size) / 2;
+                const oy = (uploadedImage.height - size) / 2;
+                ctx.drawImage(uploadedImage, ox, oy, size, size, 0, 0, canvas.width, canvas.height);
+            }
+
+            // B. Draw Overlay PNG (Layered ABOVE image, BELOW text)
+            // Only draw if loaded successfully
+            if (overlayImage.complete && overlayImage.naturalWidth !== 0) {
+                ctx.drawImage(overlayImage, 0, 0, canvas.width, canvas.height);
+            }
+
+            // C. Draw the Badge
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2;
+            
+            const text = textInput.value;
+            const bgColor = bgColorPicker.value;
+            const textColor = textColorPicker.value;
+            
+            ctx.save();
+
+            const badgeRadius = radius; 
+            const badgeThickness = 70; 
+            const fontMsg = 'bold 50px Arial';
+            
+            // --- DYNAMIC ARC CALCULATION ---
+            // 1. Measure text width
+            ctx.font = fontMsg;
+            const textMetrics = ctx.measureText(text);
+            const textWidth = textMetrics.width;
+
+            // 2. Convert width to radians on the specific radius
+            // ArcLength = Radius * Angle  => Angle = ArcLength / Radius
+            // We use radius - thickness/2 to get the center of the green band
+            const drawingRadius = badgeRadius - (badgeThickness/2);
+            const textAngleSpread = textWidth / drawingRadius;
+
+            // 3. Define Center of the Badge (Bottom-Left area)
+            // 90deg is bottom, 180deg is left. 
+            // 135deg (3PI/4) is the nice 45deg angle.
+            const centerAngle = (3 * Math.PI) / 4; 
+
+            // 4. Calculate Start and End with some padding
+            const paddingAngle = 0.4; // Extra green space on sides
+            const startAngle = centerAngle - (textAngleSpread / 2) - paddingAngle;
+            const endAngle = centerAngle + (textAngleSpread / 2) + paddingAngle;
+
+            // Draw Background Arc
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, drawingRadius, startAngle, endAngle);
+            ctx.strokeStyle = bgColor;
+            ctx.lineWidth = badgeThickness;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Draw Text
+            ctx.fillStyle = textColor;
+            ctx.font = fontMsg;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            drawTextAlongArc(ctx, text, centerX, centerY, drawingRadius, startAngle + paddingAngle, endAngle - paddingAngle);
+
+            ctx.restore();
+        }
+
+        function drawTextAlongArc(context, str, cx, cy, radius, startAngle, endAngle) {
+            context.save();
+            // We spread text evenly between the padded start and end
+            const angleRange = endAngle - startAngle;
+            
+            // To center properly based on character widths is complex, 
+            // so we use equal angular spacing for simplicity here, 
+            // centered around the midpoint.
+            
+            const midAngle = (startAngle + endAngle) / 2;
+            const anglePerChar = angleRange / (str.length); 
+            
+            // Or simpler: use measureText relative spacing.
+            // Let's stick to the previous robust centered method but adapted for dynamic width
+            
+            const totalSpread = str.length * 0.13; // rough estimator per char in radians
+            // Re-calculate strictly based on the range we just created:
+            
+            for (let i = 0; i < str.length; i++) {
+                const char = str[i];
+                
+                // Map i to the range
+                // We want center of text at center of arc
+                // Position = midAngle + (offset from center)
+                // offset = (i - (len-1)/2) * spacing
+                
+                // This 'spacing' should match the visual font width roughly
+                // 50px font on ~215px radius => ~0.23 rad per char? 
+                // Let's calculate dynamically:
+                const charWidth = context.measureText(char).width;
+                const charRad = charWidth / radius; 
+                
+                // Simplified positioning logic:
+                // We rely on the angleSpread calculated earlier for the background
+                // We just need to distribute characters across that spread.
+                
+                // Center-based distribution:
+                const offsetIdx = i - (str.length - 1) / 2;
+                // We use a constant tracking for letter spacing (kerning)
+                const kerning = 0.15; // Adjustable letter spacing
+                const angle = midAngle + (offsetIdx * kerning);
+
+                context.save();
+                const x = cx + Math.cos(angle) * radius;
+                const y = cy + Math.sin(angle) * radius;
+                context.translate(x, y);
+                context.rotate(angle + Math.PI / 2); 
+                context.fillText(char, 0, 0);
+                context.restore();
+            }
+            context.restore();
+        }
+
+        // Event Listeners
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (evt) => {
+                    uploadedImage.src = evt.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        textInput.addEventListener('input', draw);
+        bgColorPicker.addEventListener('input', draw);
+        textColorPicker.addEventListener('input', draw);
+
+        // Download
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'profile-badge.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        });
+        
+        // Initial draw is handled by image onload events
+
+    </script>
+</body>
+</html>
